@@ -1,4 +1,4 @@
-"""[B] Database connection (SQLAlchemy ORM, PostgreSQL via DATABASE_URL)."""
+# SQLAlchemy engine, session, and initial admin setup
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
 from app import config
