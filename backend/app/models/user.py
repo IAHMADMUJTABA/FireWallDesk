@@ -1,4 +1,4 @@
-
+# SQLAlchemy User ORM model and role definitions
 from datetime import datetime, timezone
 from sqlalchemy import Column, Integer, String, DateTime
 from app.database import Base

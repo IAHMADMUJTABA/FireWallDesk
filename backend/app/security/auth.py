@@ -1,4 +1,4 @@
-
+# Password hashing and JWT token authentication utilities
 from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
