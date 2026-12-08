@@ -1,25 +1,18 @@
-"""[A] rule_requests: one firewall port request. 'reason' is Fernet ENCRYPTED."""
-from datetime import datetime, timezone
-from sqlalchemy import Column, Integer, String, DateTime, ForeignKey
+from sqlalchemy import Column, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy.sql import func
 from app.database import Base
-
-
 class RuleRequest(Base):
     __tablename__ = "rule_requests"
-    id = Column(Integer, primary_key=True)
-    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
-    host_ip = Column(String(45), nullable=False)
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     port = Column(Integer, nullable=False)
-    protocol = Column(String(3), nullable=False)             # TCP | UDP
-    service_name = Column(String(100), nullable=False)
-    reason_encrypted = Column(String(2000), nullable=False)
-    source_ip = Column(String(45), nullable=False)           # who should get access
-    submitted_from_ip = Column(String(45), nullable=True)    # IP the server actually saw
-    risk_level = Column(String(10), nullable=False)          # low | medium | high
-    status = Column(String(10), nullable=False, default="pending")
-    # pending | approved | rejected | cancelled | revoked | expired
-    duration_hours = Column(Integer, nullable=False, default=24)
-    expires_at = Column(DateTime(timezone=True), nullable=True)
-    decided_by = Column(Integer, nullable=True)
-    reject_reason = Column(String(500), nullable=True)
-    created_at = Column(DateTime(timezone=True), default=lambda: datetime.now(timezone.utc))
+    protocol = Column(String(10), nullable=False)
+    source_ip = Column(String(64), nullable=False, default="0.0.0.0/0")
+    reason_encrypted = Column(Text, nullable=False)
+    risk_level = Column(String(16), nullable=False)
+    status = Column(String(20), nullable=False, default="pending", index=True)
+    reviewed_by = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    review_note = Column(Text, nullable=True)
+    reviewed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)

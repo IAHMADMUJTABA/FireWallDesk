@@ -1,24 +1,22 @@
-"""[A] Connects to server.py, sends a message, prints the reply.
-
-Run:   python client.py <server_ip> [message]
-"""
 import socket
 import sys
-
 if len(sys.argv) < 2:
-    print("Usage: python client.py <server_ip> [message]")
+    print("missing server ip")
     sys.exit(1)
-
 ip = sys.argv[1]
-msg = sys.argv[2] if len(sys.argv) > 2 else "hello"
-
-c = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+port = 9000
+if len(sys.argv) > 2:
+    msg = sys.argv[2]
+else:
+    msg = "hello"
+clnt = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 try:
-    c.connect((ip, 9000))
+    clnt.connect((ip, port))
 except ConnectionRefusedError:
-    print("Connection refused")
+    print("connection refused")
     sys.exit(1)
-print("Connected from my side:", c.getsockname())     # my IP and port
-c.sendall(msg.encode())
-print("Server says:", c.recv(1024).decode())
-c.close()
+print("my side", clnt.getsockname())
+clnt.sendall(msg.encode())
+ans = clnt.recv(1024).decode()
+print("server reply", ans)
+clnt.close()

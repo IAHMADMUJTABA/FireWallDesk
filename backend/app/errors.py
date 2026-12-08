@@ -1,33 +1,23 @@
-"""[A] One consistent JSON format + 422 -> 400 handler."""
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
-
 def ok(data):
-    """Success format: {"success": true, "data": ...}"""
     return {"success": True, "data": data}
-
-
-def _err(status: int, message: str) -> JSONResponse:
-    """Error format: {"success": false, "error": "..."}"""
-    return JSONResponse(status_code=status, content={"success": False, "error": message})
-
-
+def err(code, msg):
+    return JSONResponse(status_code=code, content={"success": False, "error": msg})
 def register_handlers(app: FastAPI):
     @app.exception_handler(RequestValidationError)
-    async def validation_handler(request: Request, exc: RequestValidationError):
-        parts = []
+    async def bad_input(request: Request, exc: RequestValidationError):
+        msgs = []
         for e in exc.errors():
-            loc = ".".join(str(x) for x in e["loc"] if x != "body")
-            parts.append(f"{loc}: {e['msg']}")
-        return _err(400, "Invalid input - " + "; ".join(parts))      # 400, not 422
-
+            field = e["loc"][-1] if e["loc"] else "input"
+            msgs.append(f"{field}: {e['msg']}")
+        text = "invalid input - " + ", ".join(msgs)
+        return err(400, text)
     @app.exception_handler(StarletteHTTPException)
-    async def http_handler(request: Request, exc: StarletteHTTPException):
-        return _err(exc.status_code, str(exc.detail))
-
+    async def http_err(request: Request, exc: StarletteHTTPException):
+        return err(exc.status_code, str(exc.detail))
     @app.exception_handler(Exception)
-    async def server_error_handler(request: Request, exc: Exception):
-        return _err(500, "Internal server error")
+    async def crash_err(request: Request, exc: Exception):
+        return err(500, "internal server error")
