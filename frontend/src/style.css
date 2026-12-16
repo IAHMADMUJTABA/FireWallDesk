@@ -1,0 +1,28 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: system-ui, Arial, sans-serif; background: #f4f6fa; color: #1f2937; }
+nav { display: flex; gap: 16px; align-items: center; padding: 12px 24px; background: #1e3a5f; color: #fff; }
+nav a { color: #cfe0ff; text-decoration: none; }
+nav a.router-link-active { color: #fff; font-weight: 600; }
+nav .brand { font-weight: 700; font-size: 18px; margin-right: 16px; color: #fff; }
+nav .spacer { flex: 1; }
+nav button { background: transparent; border: 1px solid #cfe0ff; color: #fff; padding: 4px 10px; border-radius: 6px; cursor: pointer; }
+main { max-width: 960px; margin: 24px auto; padding: 0 16px; }
+.card { background: #fff; border-radius: 10px; padding: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.card.narrow { max-width: 420px; margin: 0 auto; }
+h2 { margin-top: 0; }
+label { display: block; margin: 12px 0 4px; font-size: 14px; }
+input, select, textarea { width: 100%; padding: 8px; border: 1px solid #c7cdd8; border-radius: 6px; font: inherit; }
+button.primary { margin-top: 16px; padding: 9px 18px; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; font: inherit; }
+button.primary:disabled { opacity: .6; }
+button.small { padding: 3px 9px; border: 1px solid #c7cdd8; background: #fff; border-radius: 5px; cursor: pointer; margin-right: 4px; }
+.error { color: #b91c1c; margin-top: 10px; }
+.success { color: #15803d; margin-top: 10px; }
+.muted { color: #6b7280; font-size: 14px; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+.row { display: flex; gap: 12px; }
+.row > div { flex: 1; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; color: #fff; }
+.badge.low { background: #16a34a; } .badge.medium { background: #d97706; } .badge.high { background: #dc2626; }
+.status { font-weight: 600; text-transform: capitalize; }
+code.cmd { display: block; background: #111827; color: #a7f3d0; padding: 8px; border-radius: 6px; margin-top: 8px; }
