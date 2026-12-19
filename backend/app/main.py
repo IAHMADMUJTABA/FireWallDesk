@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from app.database import init_db
 from app.errors import register_handlers
-from app.routers import auth, admin, system, requests
+from app.routers import auth, admin, system, request as requests
 
 
 @asynccontextmanager

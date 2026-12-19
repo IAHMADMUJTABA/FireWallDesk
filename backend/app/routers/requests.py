@@ -72,7 +72,7 @@ def expire_old(db: Session):
     for r in rows:
         if r.expires_at and _aware(r.expires_at) < now:
             r.status = "expired"
-            log_action(db, None, "expire", r.id, None)
+            log_action(db=db, actor_id=None, actor_email="system", action="expire", target_id=r.id, ip_address=None)
             changed = True
     if changed:
         db.commit()
@@ -94,7 +94,7 @@ def create_request(body: RequestIn, request: Request,
                     status="pending", duration_hours=body.duration_hours)
     db.add(r)
     db.flush()                                   # get r.id before the audit line
-    log_action(db, user.id, "create", r.id, _ip(request))
+    log_action(db=db, actor_id=user.id, actor_email=user.email, action="create", target_id=r.id, ip_address=_ip(request))
     db.commit()
     db.refresh(r)
     return ok(req_out(r))
@@ -140,7 +140,7 @@ def cancel_request(request_id: int, request: Request,
     if r.status != "pending":
         raise HTTPException(status_code=400, detail="Only a pending request can be cancelled")
     r.status = "cancelled"
-    log_action(db, user.id, "cancel", r.id, _ip(request))
+    log_action(db=db, actor_id=user.id, actor_email=user.email, action="cancel", target_id=r.id, ip_address=_ip(request))
     db.commit()
     return ok({"id": r.id, "status": r.status})
 
@@ -178,7 +178,7 @@ def decide_request(request_id: int, body: DecisionIn, request: Request,
         extra["ufw_command"] = (f"sudo ufw delete allow from {r.source_ip} to any "
                                 f"port {r.port} proto {r.protocol.lower()}")
 
-    log_action(db, admin.id, body.action, r.id, _ip(request))
+    log_action(db=db, actor_id=admin.id, actor_email=admin.email, action=body.action, target_id=r.id, ip_address=_ip(request))
     db.commit()
     db.refresh(r)
     return ok({**req_out(r), **extra})

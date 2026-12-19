@@ -76,7 +76,7 @@ def login(body: LoginIn, request: Request, response: Response, db: Session = Dep
     )
 
     ip = request.client.host if request.client else None
-    log_action(db, user.id, "login", None, ip)
+    log_action(db=db, actor_id=user.id, actor_email=user.email, action="login", ip_address=ip)
     db.commit()
     return ok(user_out(user))
 
@@ -94,7 +94,7 @@ def change_password(body: ChangePasswordIn, request: Request, user: User = Depen
 
     user.password_hash = hash_password(body.new_password)
     ip = request.client.host if request.client else None
-    log_action(db, user.id, "change_password", None, ip)
+    log_action(db=db, actor_id=user.id, actor_email=user.email, action="change_password", ip_address=ip)
     db.commit()
     return ok({"message": "Password changed"})
 
