@@ -1,0 +1,15 @@
+[Unit]
+Description=FirewallDesk FastAPI Backend
+After=network-online.target postgresql.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=fwdesk
+Group=fwdesk
+WorkingDirectory=/opt/firewalldesk/backend
+EnvironmentFile=/opt/firewalldesk/backend/.env
+ExecStart=/opt/firewalldesk/backend/venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 --bind 192.168.64.20:8000 app.main:app
+Restart=always
+RestartSec=3
+[Install]
+WantedBy=multi-user.target
