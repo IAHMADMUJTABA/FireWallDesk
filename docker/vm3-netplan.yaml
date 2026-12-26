@@ -1,0 +1,10 @@
+# Docker VM (bscs25064-docker). Copy to /etc/netplan/01-hostonly.yaml then: sudo netplan apply
+# Check adapter names first: ip -br link   (NAT = internet for pulling images, host-only = lab network)
+network:
+  version: 2
+  ethernets:
+    enp0s3:            # NAT adapter
+      dhcp4: true
+    enp0s8:            # host-only adapter: static, NO gateway
+      dhcp4: false
+      addresses: [192.168.64.30/24]

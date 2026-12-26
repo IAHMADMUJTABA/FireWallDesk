@@ -8,7 +8,8 @@ User=fwdesk
 Group=fwdesk
 WorkingDirectory=/opt/firewalldesk/backend
 EnvironmentFile=/opt/firewalldesk/backend/.env
-ExecStart=/opt/firewalldesk/backend/venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 --bind 192.168.64.20:8000 app.main:app
+# Phase 3: --forwarded-allow-ips = only VM1 (Nginx) is trusted to send X-Forwarded-Proto / X-Forwarded-For
+ExecStart=/opt/firewalldesk/backend/venv/bin/gunicorn -k uvicorn.workers.UvicornWorker -w 2 --bind 192.168.64.20:8000 --forwarded-allow-ips=192.168.64.10 app.main:app
 Restart=always
 RestartSec=3
 [Install]

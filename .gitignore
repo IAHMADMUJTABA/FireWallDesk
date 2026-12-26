@@ -1,4 +1,15 @@
+# secrets / keys (never commit)
 .env
+*.key
+*.pem
+*cookies*.txt
+# python
 venv/
 __pycache__/
 *.pyc
+# node
+node_modules/
+dist/
+# docker web: certs + frontend build are made on the Docker VM
+docker/web/certs/
+docker/web/dist/
