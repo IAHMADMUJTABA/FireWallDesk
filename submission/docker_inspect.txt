@@ -1,0 +1,182 @@
+
+$ docker compose ps
+NAME      IMAGE              COMMAND                  SERVICE   CREATED         STATUS                   PORTS
+fw-api    firewalldesk-api   "gunicorn -k uvicorn…"   api       2 minutes ago   Up About a minute        8000/tcp
+fw-db     postgres:16        "docker-entrypoint.s…"   db        2 minutes ago   Up 2 minutes (healthy)   5432/tcp
+fw-web    nginx:stable       "/docker-entrypoint.…"   web       2 minutes ago   Up About a minute        80/tcp, 0.0.0.0:443->443/tcp, [::]:443->443/tcp
+
+$ docker network ls
+NETWORK ID     NAME      DRIVER    SCOPE
+b41246a72949   bridge    bridge    local
+db6bf08d3bc5   host      host      local
+dde7e82fdb1b   lab-net   bridge    local
+57fa4a6012c5   none      null      local
+
+$ docker network inspect lab-net
+[
+    {
+        "Name": "lab-net",
+        "Id": "dde7e82fdb1b51237ea00c6f5656ba78d664a3df44e55b3c35444083cfbb8428",
+        "Created": "2026-12-26T11:51:26.489715973Z",
+        "Scope": "local",
+        "Driver": "bridge",
+        "EnableIPv4": true,
+        "EnableIPv6": false,
+        "IPAM": {
+            "Driver": "default",
+            "Options": null,
+            "Config": [
+                {
+                    "Subnet": "172.18.0.0/16",
+                    "IPRange": "",
+                    "Gateway": "172.18.0.1"
+                }
+            ]
+        },
+        "Internal": false,
+        "Attachable": false,
+        "Ingress": false,
+        "ConfigFrom": {
+            "Network": ""
+        },
+        "ConfigOnly": false,
+        "Options": {},
+        "Labels": {
+            "com.docker.compose.config-hash": "85150ef5f61f5979e8b769daeecbff35ffdc4cdd13e58bfb7644cbf7f9b75837",
+            "com.docker.compose.network": "lab-net",
+            "com.docker.compose.project": "firewalldesk",
+            "com.docker.compose.version": "2.40.3"
+        },
+        "Containers": {
+            "40b8e7fecfe2db27b7a9a7b160ab9ace59e344e68a5553517b880f5429ed440b": {
+                "Name": "fw-web",
+                "EndpointID": "a6271fee88ee915ab9188bb9b3a1df19390923d7e127f954024bd002e6840fa0",
+                "MacAddress": "da:b8:a9:6f:d0:93",
+                "IPv4Address": "172.18.0.4/16",
+                "IPv6Address": ""
+            },
+            "42a24f453b2fccd842bdfef7adbba6349bc9a2714ce163dba05a633e483e9378": {
+                "Name": "fw-db",
+                "EndpointID": "287812897bd3168950db095846037f7111f89a9b2909b2b3ca21a67d483e5980",
+                "MacAddress": "82:1c:4a:1f:e0:1d",
+                "IPv4Address": "172.18.0.2/16",
+                "IPv6Address": ""
+            },
+            "cf6f7a7a2b4efa5e451ae22701d16ec810d65bb4bae775741883cf7f71a1004a": {
+                "Name": "fw-api",
+                "EndpointID": "73fda34db3979697c063ded5c9e1b801fe23bbc997986ae29e8f7c5067ebe407",
+                "MacAddress": "ca:be:59:1f:81:61",
+                "IPv4Address": "172.18.0.3/16",
+                "IPv6Address": ""
+            }
+        },
+        "Status": {
+            "IPAM": {
+                "Subnets": {
+                    "172.18.0.0/16": {
+                        "IPsInUse": 6,
+                        "DynamicIPsAvailable": 65530
+                    }
+                }
+            }
+        }
+    }
+]
+
+$ docker exec fw-web getent hosts api
+172.18.0.3      api
+
+$ docker exec fw-web getent hosts db
+172.18.0.2      db
+
+$ ip addr show
+1: lo: <LOOPBACK,UP,LOWER_UP> mtu 65536 qdisc noqueue state UNKNOWN group default qlen 1000
+    link/loopback 00:00:00:00:00:00 brd 00:00:00:00:00:00
+    inet 127.0.0.1/8 scope host lo
+       valid_lft forever preferred_lft forever
+    inet6 ::1/128 scope host noprefixroute 
+       valid_lft forever preferred_lft forever
+2: enp0s3: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 08:00:27:1b:97:86 brd ff:ff:ff:ff:ff:ff
+    altname enx0800271b9786
+    inet 10.0.2.15/24 metric 100 brd 10.0.2.255 scope global dynamic enp0s3
+       valid_lft 83359sec preferred_lft 83359sec
+    inet6 fd17:625c:f037:2:a00:27ff:fe1b:9786/64 scope global dynamic mngtmpaddr noprefixroute 
+       valid_lft 85997sec preferred_lft 13997sec
+    inet6 fe80::a00:27ff:fe1b:9786/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+3: enp0s8: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UP group default qlen 1000
+    link/ether 08:00:27:07:b5:df brd ff:ff:ff:ff:ff:ff
+    altname enx08002707b5df
+    inet 192.168.64.30/24 brd 192.168.64.255 scope global enp0s8
+       valid_lft forever preferred_lft forever
+    inet6 fe80::a00:27ff:fe07:b5df/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+4: docker0: <NO-CARRIER,BROADCAST,MULTICAST,UP> mtu 1500 qdisc noqueue state DOWN group default 
+    link/ether 26:e1:80:e7:08:45 brd ff:ff:ff:ff:ff:ff
+    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0
+       valid_lft forever preferred_lft forever
+    inet6 fe80::24e1:80ff:fee7:845/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+9: br-dde7e82fdb1b: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue state UP group default 
+    link/ether 42:65:44:19:c8:8f brd ff:ff:ff:ff:ff:ff
+    inet 172.18.0.1/16 brd 172.18.255.255 scope global br-dde7e82fdb1b
+       valid_lft forever preferred_lft forever
+    inet6 fe80::4065:44ff:fe19:c88f/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+10: veth8dfed28@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-dde7e82fdb1b state UP group default 
+    link/ether 92:e4:57:71:06:55 brd ff:ff:ff:ff:ff:ff link-netnsid 0
+    inet6 fe80::90e4:57ff:fe71:655/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+11: vethc7fa45a@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-dde7e82fdb1b state UP group default 
+    link/ether 0a:49:44:c5:77:94 brd ff:ff:ff:ff:ff:ff link-netnsid 1
+    inet6 fe80::849:44ff:fec5:7794/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+12: veth14781c0@if2: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc noqueue master br-dde7e82fdb1b state UP group default 
+    link/ether 1e:7f:6d:15:5d:3a brd ff:ff:ff:ff:ff:ff link-netnsid 2
+    inet6 fe80::1c7f:6dff:fe15:5d3a/64 scope link proto kernel_ll 
+       valid_lft forever preferred_lft forever
+
+$ sudo iptables -t nat -L -n -v
+Chain PREROUTING (policy ACCEPT 79 packets, 5604 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    2   136 DOCKER     all  --  *      *       0.0.0.0/0            0.0.0.0/0            ADDRTYPE match dst-type LOCAL
+
+Chain INPUT (policy ACCEPT 0 packets, 0 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+
+Chain OUTPUT (policy ACCEPT 194 packets, 19698 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 DOCKER     all  --  *      *       0.0.0.0/0           !127.0.0.0/8          ADDRTYPE match dst-type LOCAL
+
+Chain POSTROUTING (policy ACCEPT 194 packets, 19698 bytes)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 MASQUERADE  all  --  *      !br-dde7e82fdb1b  172.18.0.0/16        0.0.0.0/0           
+    6   356 MASQUERADE  all  --  *      !docker0  172.17.0.0/16        0.0.0.0/0           
+
+Chain DOCKER (2 references)
+ pkts bytes target     prot opt in     out     source               destination         
+    0     0 DNAT       tcp  --  !br-dde7e82fdb1b *       0.0.0.0/0            0.0.0.0/0            tcp dpt:443 to:172.18.0.4:443
+
+--- backend and database ports must NOT be reachable (expect refused / failed) ---
+
+$ nc -vz -w 3 localhost 8000
+nc: connect to localhost (127.0.0.1) port 8000 (tcp) failed: Connection refused
+
+$ nc -vz -w 3 localhost 5432
+nc: connect to localhost (127.0.0.1) port 5432 (tcp) failed: Connection refused
+
+$ nc -vz -w 3 192.168.64.30 8000
+nc: connect to 192.168.64.30 port 8000 (tcp) failed: Connection refused
+
+$ nc -vz -w 3 192.168.64.30 5432
+nc: connect to 192.168.64.30 port 5432 (tcp) failed: Connection refused
+
+--- only 443 is reachable ---
+
+$ nc -vz -w 3 192.168.64.30 443
+Connection to 192.168.64.30 443 port [tcp/https] succeeded!
+
+$ curl -sk https://localhost/api/v1/health
+{"success":true,"data":{"status":"ok","database":"connected","server_ip":"192.168.64.30"}}
+Also from ANOTHER machine (VM1 or host):  nmap -Pn -p 22,80,443,8000,5432 192.168.64.30
