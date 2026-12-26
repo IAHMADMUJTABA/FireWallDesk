@@ -40,7 +40,8 @@ async function updateRequest(id, payload) {
  
   try {
  
-    const result = await api.patch('/requests/' + id, payload)
+    const result = await api.patch('/requests/' + id + '/' + payload.action, { note: payload.reject_reason })
+
  
     if (result.ufw_command) {
  

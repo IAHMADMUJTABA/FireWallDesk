@@ -39,7 +39,7 @@ async function cancelRequest(id) {
 
   try {
 
-    await api.del('/requests/' + id)
+    await api.patch('/requests/' + id + '/cancel')
 
 
     await loadRequests()
